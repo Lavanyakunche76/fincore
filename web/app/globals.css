@@ -1,0 +1,6 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+body{@apply bg-paper text-ink font-sans antialiased;}
+@layer components{.panel{@apply rounded-2xl bg-white p-6 ring-1 ring-slate-200/70;}
+.input{@apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-cobalt focus:ring-4 focus:ring-cobalt/10;}
+.btn{@apply rounded-xl bg-cobalt px-5 py-3 text-sm font-bold text-white hover:bg-ink focus-visible:ring-4 focus-visible:ring-cobalt/30 disabled:opacity-50;}
+.ghost{@apply rounded-lg px-3 py-2 text-sm font-bold text-cobalt hover:bg-cobalt/10;}}

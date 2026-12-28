@@ -1,0 +1,11 @@
+import test from "node:test"; import assert from "node:assert/strict"; import {app} from "../src/app.js";
+test("FinCore API",async t=>{const s=app.listen(0); t.after(()=>s.close()); const base=`http://127.0.0.1:${s.address().port}/api/v1`;
+ const call=(path,body,token,key)=>fetch(base+path,{method:body?"POST":"GET",headers:{"content-type":"application/json",authorization:`Bearer ${token}`,...(key&&{"Idempotency-Key":key})},body:body&&JSON.stringify(body)});
+ const login=async r=>(await (await call("/login",{email:`${r}@fincore.demo`,password:"fincore-demo"})).json()).token;
+ const c=await login("customer"), pay={beneficiaryId:"b1",amount:1000};
+ assert.equal((await call("/overview",null,"customer")).status,401,"forged token");
+ assert.equal((await call("/transfers/TX1002/review",{decision:"completed"},c)).status,403);
+ const a=await (await call("/transfers",pay,c,"k1")).json(), b=await (await call("/transfers",pay,c,"k1")).json(); assert.equal(a.id,b.id,"replay is not a second debit");
+ assert.equal((await call("/transfers",{...pay,amount:-5},c,"k2")).status,400);
+ assert.equal((await call("/transfers",{...pay,amount:999999999},c,"k3")).status,409);
+ assert.equal((await call("/transfers",{...pay,beneficiaryId:"nope"},c,"k4")).status,404);});
